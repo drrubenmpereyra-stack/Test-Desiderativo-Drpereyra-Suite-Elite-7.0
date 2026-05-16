@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>DESIDERATIVO ELITE 7.0 | REGOR CLÍNICO | DR. PEREYRA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { 
+            --accent: #FF0000; /* Rojo Sangre Brillante */
+            --bg: #000; 
+            --text: #ffffff;
+            --glow: 0 0 15px #FF0000; 
+            --font: 'Courier New', monospace; 
+        }
+        body { background: var(--bg); color: var(--text); font-family: var(--font); margin: 0; overflow: hidden; font-size: 16px; }
+        #app-container { width: 98vw; height: 96vh; border: 2px solid var(--accent); margin: 2vh auto; display: flex; flex-direction: column; box-shadow: var(--glow); }
+        
+        header { padding: 15px 30px; border-bottom: 2px solid #333; display: flex; justify-content: space-between; align-items: center; background: #080000; }
+        .id-bar { padding: 15px 30px; background: #0a0a0a; border-bottom: 1px solid #1a1a1a; display: grid; grid-template-columns: 2fr 0.6fr 1fr 2fr; gap: 20px; }
+        label { color: var(--accent); font-size: 11px; text-transform: uppercase; margin-bottom: 6px; display: block; font-weight: bold; }
+        input, textarea, select { background: #000; color: #fff; border: 1px solid #444; padding: 12px; width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 16px; outline: none; }
+        input:focus, textarea:focus { border-color: var(--accent); box-shadow: inset 0 0 8px var(--accent); }
+
+        #main-layout { display: grid; grid-template-columns: 220px 1fr; flex-grow: 1; overflow: hidden; }
+        .sidebar { border-right: 1px solid #333; padding: 15px; display: flex; flex-direction: column; gap: 8px; background: #050000; }
+        .btn-section { background: #000; color: #777; border: 1px solid #222; padding: 15px; text-align: left; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.3s; }
+        .btn-active { color: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 10px #440000; }
+
+        #workspace { padding: 40px; overflow-y: auto; }
+        .consigna-box { background: #110000; border: 1px solid var(--accent); padding: 25px; margin-bottom: 30px; }
+        .consigna-text { font-size: 20px; color: #fff; line-height: 1.5; font-style: italic; }
+        
+        .resp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 25px; }
+        
+        .hint-label { cursor: help; text-decoration: underline dotted var(--accent); position: relative; }
+        .hint-label:hover::after {
+            content: attr(data-hint);
+            position: absolute; bottom: 125%; left: 0; background: #111; color: #FFF; border: 1px solid var(--accent);
+            padding: 15px; width: 420px; z-index: 1000; font-size: 12px; text-transform: none; font-weight: normal; line-height: 1.4; box-shadow: 0 0 15px #000; border-radius: 4px;
+        }
+
+        .upload-section { margin-top: 40px; border-top: 1px solid #333; padding-top: 20px; }
+        .upload-zone { border: 2px dashed #444; padding: 20px; text-align: center; background: #0a0000; position: relative; min-height: 120px; }
+        .preview-container { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px; }
+        .preview-box { position: relative; display: inline-block; }
+        .preview-img { max-width: 150px; max-height: 150px; border: 1px solid var(--accent); }
+        .btn-del-img { position: absolute; top: 2px; right: 2px; background: #ff0000; color: #fff; border: none; cursor: pointer; padding: 2px 6px; font-size: 10px; font-weight: bold; }
+
+        .footer-actions { padding: 15px 30px; border-top: 2px solid #333; display: flex; justify-content: space-between; align-items: center; background: #080000; width: 100%; box-sizing: border-box; }
+        .footer-group { display: flex; gap: 15px; }
+        .btn-action { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 12px 25px; cursor: pointer; font-weight: bold; font-size: 14px; text-transform: uppercase; }
+        .btn-action:hover { background: var(--accent); color: #000; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <header>
+        <div style="color:var(--accent); font-size:22px; font-weight:bold; letter-spacing:2px;">CUESTIONARIO DESIDERATIVO ÉLITE 7.0</div>
+        <div style="font-size:11px; color:#666;">DR. RUBÉN M. PEREYRA - NEUROCIENCIAS & PSICOANÁLISIS ESTRUCTURAL</div>
+    </header>
+
+    <div class="id-bar">
+        <div class="campo-id"><label>Paciente</label><input type="text" id="p-name" placeholder="Apellido y Nombre"></div>
+        <div class="campo-id"><label>Edad</label><input type="number" id="p-age"></div>
+        <div class="campo-id"><label>DNI / Pericia</label><input type="text" id="p-dni" placeholder="N° Causa / Ficha"></div>
+        <div class="campo-id"><label>Perito Evaluador</label><input type="text" value="DR. RUBÉN M. PEREYRA" readonly></div>
+    </div>
+
+    <div id="main-layout">
+        <div class="sidebar" id="sidebar-nav"></div>
+        <div id="workspace"></div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="btn-action" style="border-color: #FFD700; color: #FFD700;" onclick="generarHojaRegistroImpresion()">🖨️ DESCARGAR HOJA DE REGISTRO (PDF)</button>
+        
+        <div class="footer-group">
+            <button class="btn-action" onclick="ejecutarAnalisisMetapsicologico()">✨ PROCESAR RIGOR IA</button>
+            <button class="btn-action" style="background:#fff; color:#000;" onclick="generarInformeFinalPDF()">📥 GENERAR PROTOCOLO INTEGRAL</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const catexias = [
+        { id: '1p', sigla: '+1', q: 'Si no pudiera ser persona, ¿qué es lo que más le gustaría ser?' },
+        { id: '2p', sigla: '+2', q: 'Si no pudiera ser persona ni la anterior, ¿qué es lo que más le gustaría ser?' },
+        { id: '3p', sigla: '+3', q: 'Si no pudiera ser persona ni las anteriores, ¿qué es lo que más le gustaría ser?' },
+        { id: '1n', sigla: '-1', q: 'Si no pudiera ser persona, ¿qué es lo que menos le gustaría ser?' },
+        { id: '2n', sigla: '-2', q: 'Si no pudiera ser persona ni la anterior, ¿qué es lo que menos le gustaría ser?' },
+        { id: '3n', sigla: '-3', q: 'Si no pudiera ser persona ni las anteriores, ¿qué es lo que menos le gustaría ser?' }
+    ];
+
+    let testState = { respuestas: {}, images: [], analResult: "" };
+    catexias.forEach(c => testState.respuestas[c.id] = { simbolo: '', porque: '', tr: '', reino: '' });
+
+    let currentIdx = 0;
+
+    function init() {
+        const side = document.getElementById('sidebar-nav');
+        side.innerHTML = catexias.map((c, i) => `
+            <button class="btn-section ${i === currentIdx ? 'btn-active' : ''}" onclick="loadCatexia(${i})">CATEXIA ${c.sigla}</button>
+        `).join('');
+        loadCatexia(0);
+    }
+
+    function loadCatexia(idx) {
+        saveCurrent();
+        currentIdx = idx;
+        renderSidebarStatus();
+        const c = catexias[idx];
+        const data = testState.respuestas[c.id];
+
+        document.getElementById('workspace').innerHTML = `
+            <div class="consigna-box">
+                <label>CONSIGNA VERBAL ESTÁNDAR ${c.sigla}</label>
+                <div class="consigna-text">"${c.q}"</div>
+            </div>
+
+            <div class="resp-grid">
+                <div>
+                    <label class="hint-label" data-hint="Identificación Proyectiva: Evaluar consistencia del símbolo y distancia de la condición humana (Ej. Átomo/Vacío = Alejamiento Esquizoide extremo).">SÍMBOLO / ELECCIÓN</label>
+                    <input type="text" id="r-sim" value="${data.simbolo}" placeholder="Ej: Perro ovejero, una rosa, una roca...">
+                    
+                    <label style="margin-top:20px;">REINO ASOCIADO</label>
+                    <select id="r-reino">
+                        <option value="" ${data.reino === '' ? 'selected' : ''}>-- Seleccionar Reino --</option>
+                        <option value="Animal" ${data.reino === 'Animal' ? 'selected' : ''}>Animal (Símbolo de vitalidad / acción)</option>
+                        <option value="Vegetal" ${data.reino === 'Vegetal' ? 'selected' : ''}>Vegetal (Crecimiento / pasividad controlada)</option>
+                        <option value="Inanimado" ${data.reino === 'Inanimado' ? 'selected' : ''}>Inanimado (Inercia / enfriamiento narcisista)</option>
+                    </select>
+
+                    <label class="hint-label" style="margin-top:20px;" data-hint="TR Clínico: 10-30s = Esperable. <10s = Impulsividad, defensas maníacas o ansiedad persecutoria. >30s = Bloqueo, inhibición psicomotriz o impacto traumático.">TIEMPO DE REACCIÓN (TR en segundos)</label>
+                    <input type="number" id="r-tr" value="${data.tr}" placeholder="Segundos">
+                </div>
+                <div>
+                    <label class="hint-label" data-hint="Racionalización Desiderativa: Exitosa si justifica desde la lógica formal rescatando aspectos funcionales/vitales. Fallida si muestra desconexión, autorreferencia mística o quiebre del juicio de realidad.">RACIONALIZACIÓN DESIDERATIVA (¿Por qué?)</label>
+                    <textarea id="r-pq" style="height:210px; resize:none;">${data.porque}</textarea>
+                </div>
+            </div>
+
+            <div class="upload-section">
+                <label>DOCUMENTACIÓN ADJUNTA (Escaneo de la hoja de registro completada a mano)</label>
+                <div class="upload-zone">
+                    <input type="file" multiple accept="image/*" onchange="handleSessionFiles(this)">
+                    <div class="preview-container" id="session-previews">
+                        ${testState.images.map((src, i) => `
+                            <div class="preview-box">
+                                <img src="${src}" class="preview-img">
+                                <button class="btn-del-img" onclick="deleteSessionImg(${i})">×</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderSidebarStatus() {
+        const btns = document.querySelectorAll('.btn-section');
+        btns.forEach((btn, i) => {
+            if(i === currentIdx) btn.classList.add('btn-active');
+            else btn.classList.remove('btn-active');
+        });
+    }
+
+    function saveCurrent() {
+        const c = catexias[currentIdx];
+        if(document.getElementById('r-sim')) {
+            testState.respuestas[c.id] = {
+                simbolo: document.getElementById('r-sim').value,
+                porque: document.getElementById('r-pq').value,
+                tr: document.getElementById('r-tr').value,
+                reino: document.getElementById('r-reino').value
+            };
+        }
+    }
+
+    function handleSessionFiles(input) {
+        const files = Array.from(input.files);
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                testState.images.push(e.target.result);
+                loadCatexia(currentIdx);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function deleteSessionImg(i) {
+        if(confirm("¿Remover documento de la sesión?")) {
+            testState.images.splice(i, 1);
+            loadCatexia(currentIdx);
+        }
+    }
+
+    function ejecutarAnalisisMetapsicologico() {
+        saveCurrent();
+        let structuralText = "DICTAMEN CLÍNICO RIGUROSO IA:\n\n";
+        let subTrTotal = 0, answeredCount = 0, totalFailures = 0;
+        let positiveSequence = [], negativeSequence = [];
+        let textsMerged = "";
+
+        ['1p', '2p', '3p', '1n', '2n', '3n'].forEach(k => {
+            let r = testState.respuestas[k];
+            let isPositive = k.includes('p');
+            if(r.simbolo) {
+                subTrTotal += parseInt(r.tr || 20);
+                answeredCount++;
+                if(isPositive) positiveSequence.push(r.reino); 
+                else negativeSequence.push(r.reino);
+                textsMerged += " " + r.porque;
+            } else totalFailures++;
+        });
+
+        if(answeredCount === 0) {
+            alert("Por favor cargue respuestas para procesar el análisis.");
+            return;
+        }
+
+        const avgTr = subTrTotal / answeredCount;
+        structuralText += `[1] SEGUNDA DISOCIACIÓN INSTRUMENTAL: ${totalFailures > 0 ? 'FALLA PARCIAL.' : 'CONSERVADA.'}\n`;
+        structuralText += `[2] DINÁMICA DE ANSIEDAD (TR): Promedio de ${avgTr.toFixed(1)}s. ${avgTr > 30 ? 'Inhibición psicomotriz masiva.' : 'Labilidad normal.'}\n`;
+        structuralText += `[3] SECUENCIA DE REINOS (+): [${positiveSequence.join('->')}].\n`;
+        
+        structuralText += `[4] HIPÓTESIS PSICOPATOLÓGICA SUBYACENTE:\n`;
+        let textLower = textsMerged.toLowerCase();
+        if (textLower.includes("control") || textLower.includes("orden") || textLower.includes("reloj")) {
+            structuralText += "    - COMPONENTE NEURÓTICO OBSESIVO: Intelectualización anal compulsiva.";
+        } else if (textLower.includes("bello") || textLower.includes("miren")) {
+            structuralText += "    - COMPONENTE HISTÉRICO: Erotización de la mirada y fijeza estética.";
+        } else if (textLower.includes("oxígeno") || textLower.includes("util")) {
+            structuralText += "    - ESTRUCTURA OPERATORIA / DESVALIMIENTO SOMÁTICO.";
+        } else {
+            structuralText += "    - CONFIGURACIÓN CLÍNICA PROYECTIVA REGISTRADA.";
+        }
+
+        alert(structuralText);
+        testState.analResult = structuralText;
+    }
+
+    // NUEVA FUNCIÓN: HOJA DE EVALUACIÓN CLÍNICA EN BLANCO PARA IMPRIMIR
+    function generarHojaRegistroImpresion() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Membrete elegante para impresión en papel bond blanco
+        doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(0,0,0);
+        doc.text("GUÍA Y HOJA DE REGISTRO: CUESTIONARIO DESIDERATIVO", 20, 20);
+        doc.setFontSize(9); doc.setFont("helvetica", "normal"); doc.setTextColor(80,80,80);
+        doc.text("Gabinete Clínico-Pericial | Dr. Rubén M. Pereyra", 20, 25);
+        doc.line(20, 28, 190, 28);
+
+        // Campos para completar a mano por el perito
+        doc.setTextColor(0,0,0); doc.setFontSize(10);
+        doc.text("Paciente: __________________________________   Edad: ________   Fecha: ___/___/______", 20, 38);
+        doc.text("Causa/ID: __________________________________   Perito: DR. RUBÉN M. PEREYRA", 20, 45);
+        doc.line(20, 50, 190, 50);
+
+        let y = 62;
+        catexias.forEach((c) => {
+            if(y > 250) { doc.addPage(); y = 20; }
+            
+            doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(0,0,0);
+            doc.text(`CATEXIA ${c.sigla} : "${c.q}"`, 20, y);
+            y += 8;
+            
+            doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(100,100,100);
+            doc.text("Símbolo: __________________________   Reino: [ A - V - I ]   TR: _________ segundos", 25, y);
+            y += 10;
+            
+            doc.text("Racionalización (¿Por qué?):", 25, y);
+            y += 6;
+            
+            // Renglones impresos finos para escribir prolijamente a mano
+            doc.setDrawColor(220,220,220);
+            doc.line(25, y, 190, y); y += 8;
+            doc.line(25, y, 190, y); y += 8;
+            doc.line(25, y, 190, y); y += 14; // Espaciado antes de la siguiente consigna
+        });
+
+        window.open(doc.output('bloburl'));
+    }
+
+    function generarInformeFinalPDF() {
+        saveCurrent();
+        if(!testState.analResult) ejecutarAnalisisMetapsicologico();
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFillColor(15, 0, 0); doc.rect(0, 0, 210, 42, 'F');
+        doc.setTextColor(255, 0, 0); doc.setFont("courier", "bold"); doc.setFontSize(22);
+        doc.text("CUESTIONARIO DESIDERATIVO PRO-ELITE", 20, 22);
+        doc.setTextColor(255, 255, 255); doc.setFontSize(9);
+        doc.text("DR. RUBÉN M. PEREYRA | DOCTOR EN NEUROCIENCIAS CLÍNICAS", 20, 32);
+        doc.setDrawColor(255, 0, 0); doc.line(20, 36, 190, 36);
+
+        doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+        doc.text(`PACIENTE: ${document.getElementById('p-name').value}`, 20, 52);
+        doc.text(`EDAD: ${document.getElementById('p-age').value} años`, 120, 52);
+        doc.text(`CAUSA/PERICIA: ${document.getElementById('p-dni').value}`, 20, 58);
+        doc.line(20, 63, 190, 63);
+
+        let y = 73;
+        doc.setFont("helvetica", "bold"); doc.text("1. REGISTRO TÉCNICO DE CATEXIAS Y RESPUESTAS", 20, y);
+        y += 10;
+
+        catexias.forEach(c => {
+            const d = testState.respuestas[c.id];
+            if(d.simbolo) {
+                if(y > 250) { doc.addPage(); y = 20; }
+                doc.setFontSize(10); doc.setFont("helvetica", "bold"); doc.setTextColor(180, 0, 0);
+                doc.text(`CATEXIA ${c.sigla} [Reino ${d.reino}] - TR: ${d.tr}s`, 20, y); y += 6;
+                doc.setFont("helvetica", "normal"); doc.setTextColor(0, 0, 0);
+                doc.text(`Símbolo: ${d.simbolo}`, 25, y); y += 6;
+                const splitPq = doc.splitTextToSize(`Por qué: ${d.porque}`, 165);
+                doc.text(splitPq, 25, y);
+                y += (splitPq.length * 5) + 8;
+            }
+        });
+
+        if(y > 210) { doc.addPage(); y = 20; }
+        doc.line(20, y, 190, y); y += 10;
+        doc.setFont("helvetica", "bold"); doc.setTextColor(180, 0, 0);
+        doc.text("2. INTERPRETACIÓN CLÍNICA PROFUNDA IA", 20, y); y += 8;
+        doc.setFont("courier", "normal"); doc.setTextColor(0, 0, 0); doc.setFontSize(10);
+        
+        const splitAnal = doc.splitTextToSize(testState.analResult, 170);
+        doc.text(splitAnal, 20, y);
+
+        window.open(doc.output('bloburl'));
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
